@@ -1,7 +1,7 @@
 {
-  "name": "customer-portal",
+  "name": "legacy-ui-angular-demo",
   "version": "1.0.0",
-  "description": "Enterprise Customer Portal - Angular 14",
+  "description": "Legacy UI Angular Demo - Angular 14",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "customer-portal": {
+    "legacy-ui-angular-demo": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -17,7 +17,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
-            "outputPath": "dist/customer-portal",
+            "outputPath": "dist/legacy-ui-angular-demo",
             "index": "src/index.html",
             "main": "src/main.ts",
             "polyfills": "src/polyfills.ts",
@@ -55,8 +55,8 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
-            "production": { "browserTarget": "customer-portal:build:production" },
-            "development": { "browserTarget": "customer-portal:build:development" }
+            "production": { "browserTarget": "legacy-ui-angular-demo:build:production" },
+            "development": { "browserTarget": "legacy-ui-angular-demo:build:development" }
           },
           "defaultConfiguration": "development"
         },

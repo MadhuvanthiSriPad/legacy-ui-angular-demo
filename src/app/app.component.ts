@@ -13,7 +13,7 @@ import { NotificationService } from './core/services/notification.service';
       <button mat-icon-button (click)="sidenav.toggle()">
         <mat-icon>menu</mat-icon>
       </button>
-      <span>Customer Portal</span>
+      <span>Legacy UI Angular Demo</span>
       <span class="toolbar-spacer"></span>
       <app-header></app-header>
     </mat-toolbar>

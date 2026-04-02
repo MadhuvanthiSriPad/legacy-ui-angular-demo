@@ -1,6 +1,6 @@
-# Customer Portal — Angular 14 Enterprise Application
+# Legacy UI Angular Demo — Angular 14 Enterprise Application
 
-An enterprise customer portal built with Angular 14, Angular Material, and RxJS. This application manages products, orders, user profiles, and provides a real-time dashboard for business analytics.
+An Angular 14 enterprise application built with Angular Material and RxJS. This application manages products, orders, user profiles, and provides a real-time dashboard for business analytics.
 
 ## Architecture
 
