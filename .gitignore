@@ -1,0 +1,12 @@
+# Angular client
+node_modules/
+dist/
+.angular/
+
+# Server
+server/node_modules/
+server/dist/
+server/customer-portal.db
+
+# OS
+.DS_Store
