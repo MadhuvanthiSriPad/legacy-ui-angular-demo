@@ -1,0 +1,172 @@
+{
+  "repo_notes": [
+    {
+      "content": "This is an enterprise-grade Angular 14.2 business management portal (products, orders, user profiles, dashboard analytics). Three-tier architecture: Angular 14 SPA (port 4200) -> NestJS REST API (port 3000) -> SQLite/TypeORM. Uses BehaviorSubject-based state management (no external state library like NgRx). All mermaid diagrams MUST use double-quoted labels and NO color styling. Technology stack: Angular 14.2, Angular Material 14.2 (pre-MDC), RxJS 7.5, TypeScript 4.7, Jasmine/Karma. Key legacy patterns: deprecated pluck operator, class-based route guards, untyped FormGroup/FormControl."
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "purpose": "High-level introduction to the Legacy UI Angular Demo: enterprise customer portal for products, orders, user profiles, dashboard analytics. Three-tier architecture diagram. Technology stack table (Angular 14.2, Material 14.2 pre-MDC, RxJS 7.5, TypeScript 4.7, Jasmine/Karma). Bootstrap flow: main.ts -> AppModule -> AppComponent. Module relationship diagram showing AppModule importing CoreModule, SharedModule, AppRoutingModule. Code entity mapping bridging business modules to file paths.",
+      "page_notes": [
+        {
+          "content": "Include a three-tier architecture diagram: Angular 14 SPA (port 4200) -> NestJS REST API (port 3000) -> SQLite/TypeORM. Show the bootstrap flow: main.ts -> AppModule -> AppComponent. Include a tech stack table with columns Technology and Version/Implementation: Framework=Angular 14.2 (package.json#19), UI Library=Angular Material 14.2 Pre-MDC, Build System=Webpack (@angular-devkit/build-angular:browser from angular.json#18), State=RxJS BehaviorSubject & combineLatest, Forms=Untyped Reactive Forms. Reference files: README.md, package.json, src/main.ts, src/index.html. Note the deprecated pluck operator usage in app.component.ts#92 and class-based AuthGuard in app-routing.module.ts#14. Include a module relationship diagram showing AppModule composition: BrowserModule, BrowserAnimationsModule, HttpClientModule, CoreModule, SharedModule, AppRoutingModule."
+        }
+      ]
+    },
+    {
+      "title": "Getting Started",
+      "purpose": "Prerequisites (Node.js, npm, Angular CLI), local development setup, environment configuration (dev: localhost:3000, prod: api.customerportal.com), npm scripts, and the Angular CLI build pipeline.",
+      "parent": "Overview",
+      "page_notes": [
+        {
+          "content": "Cover prerequisites: Node.js, npm, Angular CLI 14.x. Setup steps: git clone, npm install, ng serve (port 4200). Document environment files: src/environments/environment.ts has apiUrl='http://localhost:3000/api' for dev. Show angular.json workspace configuration: builder is @angular-devkit/build-angular:browser, outputPath=dist/legacy-ui-angular-demo. List npm scripts from package.json. Note the server/ directory for the NestJS backend (port 3000). Reference files: package.json, angular.json, src/environments/environment.ts, README.md."
+        }
+      ]
+    },
+    {
+      "title": "Application Shell & Routing",
+      "purpose": "Root bootstrap process, AppModule composition (BrowserModule, BrowserAnimationsModule, HttpClientModule, CoreModule, SharedModule, AppRoutingModule), AuthInterceptor as HTTP_INTERCEPTORS multi-provider, AppComponent shell layout (mat-toolbar + mat-sidenav-container + router-outlet), responsive breakpoint handling via BreakpointObserver at 768px, and top-level lazy-loaded routing with AuthGuard and wildcard redirect.",
+      "parent": "Overview",
+      "page_notes": [
+        {
+          "content": "Detail the AppComponent (src/app/app.component.ts) responsive layout: uses BreakpointObserver.observe(['(max-width: 768px)']) with deprecated pluck('matches') and takeUntil(this.destroy$). Sidenav has 4 nav links: Dashboard (/dashboard), Products (/products), Orders (/orders), Profile (/profile). mat-sidenav mode='side' with [opened]='!isMobile'. AppModule (src/app/app.module.ts) registers AuthInterceptor as HTTP_INTERCEPTORS multi-provider. All 4 feature routes are lazy-loaded with loadChildren and canActivate: [AuthGuard]. Default route redirects to /dashboard, wildcard ** also redirects to /dashboard. Reference: src/app/app-routing.module.ts shows routes array with AuthGuard on each feature route."
+        }
+      ]
+    },
+    {
+      "title": "Core Module",
+      "purpose": "Overview of the CoreModule singleton layer: authentication (AuthService, AuthGuard, AuthInterceptor), HTTP communication (ApiService), and notifications (NotificationService). Provider registry listing all 4 providers. Links to child pages for Authentication and API/Notification Service details.",
+      "page_notes": [
+        {
+          "content": "CoreModule (src/app/core/core.module.ts) imports CommonModule and provides 4 singletons: AuthService, ApiService, NotificationService, AuthGuard. The module has no declarations. Structure: core/guards/auth.guard.ts, core/interceptors/auth.interceptor.ts, core/services/auth.service.ts, core/services/api.service.ts, core/services/notification.service.ts. Include a provider registry diagram showing these 4 services and their relationships."
+        }
+      ]
+    },
+    {
+      "title": "Authentication",
+      "purpose": "AuthService state management with BehaviorSubject for currentUser and token, localStorage persistence, loadStoredAuth on startup. AuthGuard class-based CanActivate with take(1) + map pattern and returnUrl redirect. AuthInterceptor Bearer token injection with 401 refresh using concurrent request queuing via isRefreshing + refreshTokenSubject gate.",
+      "parent": "Core Module",
+      "page_notes": [
+        {
+          "content": "AuthService (src/app/core/services/auth.service.ts): Two BehaviorSubjects - currentUserSubject<User|null> and tokenSubject<string|null>. Exposes currentUser$ and isAuthenticated$ (derived via map(user => !!user)). login() posts to /auth/login, uses deprecated pluck('user'), stores token and refreshToken in localStorage. refreshToken() posts to /auth/refresh, uses deprecated pluck('token'). loadStoredAuth() reads localStorage on startup, calls /auth/me to restore user. AuthGuard (src/app/core/guards/auth.guard.ts): Class-based CanActivate (deprecated in Angular 15+), uses isAuthenticated$.pipe(take(1), map(...)), redirects to /login with queryParams: { returnUrl: state.url }. AuthInterceptor (src/app/core/interceptors/auth.interceptor.ts): Adds Bearer token via addToken(). On 401, uses handle401Error with isRefreshing boolean flag and refreshTokenSubject BehaviorSubject<string|null> for concurrent request queuing - first request triggers refresh, subsequent requests wait on refreshTokenSubject.pipe(filter(token => token !== null), take(1))."
+        }
+      ]
+    },
+    {
+      "title": "API Service & Notification Service",
+      "purpose": "ApiService generic HTTP wrapper with retry(2) on GET, getPaginated helper, getNestedData using deprecated pluck, and handleError normalization. NotificationService with Subject + BehaviorSubject, scan-based notification history, and MatSnackBar integration (success 3s, error 5s, warning 4s).",
+      "parent": "Core Module",
+      "page_notes": [
+        {
+          "content": "ApiService (src/app/core/services/api.service.ts): Generic HTTP wrapper around HttpClient. get<T>() builds HttpParams from object, applies retry(2) and catchError(this.handleError). getPaginated<T>() adds page/pageSize params and delegates to get(). post/put/delete have catchError only. getNestedData() uses deprecated pluck(dataKey) for nested response extraction. PaginatedResponse<T> interface: { data, total, page, pageSize, totalPages }. handleError() normalizes client vs server errors. NotificationService (src/app/core/services/notification.service.ts): Subject<Notification> for notificationSubject, BehaviorSubject<number>(0) for unreadCountSubject. notificationHistory$ uses scan operator to accumulate notifications array with startWith([]). success() shows MatSnackBar with duration 3000ms, error() with 5000ms, warning() with 4000ms. Each method calls emit() which generates a unique ID, sets timestamp and read=false, increments unreadCount."
+        }
+      ]
+    },
+    {
+      "title": "Shared Module",
+      "purpose": "SharedModule composition: 22 Angular Material module re-exports (pre-MDC), 4 components (Header, Footer, LoadingSpinner, ConfirmDialog), 1 pipe (CurrencyFormat), 1 directive (Highlight). All declared and exported for feature module consumption. Links to child pages for component and pipe/directive details.",
+      "page_notes": [
+        {
+          "content": "SharedModule (src/app/shared/shared.module.ts): MATERIAL_MODULES array contains 22 Material modules: MatToolbar, MatSidenav, MatList, MatIcon, MatButton, MatCard, MatTable, MatPaginator, MatSort, MatFormField, MatInput, MatSelect, MatDialog, MatSnackBar, MatProgressSpinner, MatChips, MatBadge, MatTooltip, MatMenu, MatTabs, MatStepper, MatDatepicker, MatNativeDateModule, MatAutocomplete, MatExpansion. Also imports CommonModule, RouterModule, ReactiveFormsModule, FormsModule. Declares and exports: HeaderComponent, FooterComponent, LoadingSpinnerComponent, ConfirmDialogComponent, CurrencyFormatPipe, HighlightDirective. Include a module integration diagram showing SharedModule being imported by all 4 feature modules."
+        }
+      ]
+    },
+    {
+      "title": "Shared UI Components",
+      "purpose": "HeaderComponent subscribing to currentUser$ and unreadCount$ with takeUntil cleanup, notification menu and user menu. FooterComponent as stateless mat-toolbar. LoadingSpinnerComponent with inputs isLoading, diameter (default 48), message. ConfirmDialogComponent with ConfirmDialogData interface returning boolean.",
+      "parent": "Shared Module",
+      "page_notes": [
+        {
+          "content": "HeaderComponent (src/app/shared/components/header/header.component.ts): Subscribes to authService.currentUser$ and notificationService.unreadCount$ both with takeUntil(destroy$). Shows notification bell with matBadge for unreadCount, notification menu iterating notificationHistory$ | async. User menu with profile link and logout button. FooterComponent (src/app/shared/components/footer/footer.component.ts): Stateless mat-toolbar with copyright text, no inputs/outputs. LoadingSpinnerComponent (src/app/shared/components/loading-spinner/loading-spinner.component.ts): Three @Input properties: isLoading (default false), diameter (default 48), message (optional string). Uses mat-spinner with *ngIf. ConfirmDialogComponent (src/app/shared/components/confirm-dialog/confirm-dialog.component.ts): ConfirmDialogData interface with title, message, optional confirmText/cancelText. Injected via MAT_DIALOG_DATA, returns boolean from dialogRef.close(true/false)."
+        }
+      ]
+    },
+    {
+      "title": "Pipes & Directives",
+      "purpose": "CurrencyFormatPipe using Intl.NumberFormat with default USD and null-safe handling. HighlightDirective using mouseenter/mouseleave HostListeners with default highlight color #f5f5f5.",
+      "parent": "Shared Module",
+      "page_notes": [
+        {
+          "content": "CurrencyFormatPipe (src/app/shared/pipes/currency-format.pipe.ts): Pipe name 'currencyFormat'. transform(value: number, code: string = 'USD'): uses Intl.NumberFormat('en-US', { style: 'currency', currency: code }).format(value). Returns empty string for null/undefined. Used throughout the app for price display. HighlightDirective (src/app/shared/directives/highlight.directive.ts): Selector '[appHighlight]'. @Input() appHighlight = '#f5f5f5'. Uses @HostListener('mouseenter') to set backgroundColor and @HostListener('mouseleave') to clear it. Applied to product list rows for hover effect."
+        }
+      ]
+    },
+    {
+      "title": "Feature Modules",
+      "purpose": "Overview of 4 lazy-loaded feature modules (Dashboard, Products, Orders, User Profile). All follow same pattern: SharedModule import + RouterModule.forChild + own service provider. Module integration diagram showing lazy loading from AppRoutingModule and SharedModule dependency.",
+      "page_notes": [
+        {
+          "content": "All 4 feature modules follow the same structural pattern: import SharedModule, configure routes with RouterModule.forChild(routes), and provide their own service in the providers array. Each module is lazy-loaded from AppRoutingModule via loadChildren(). Dashboard has 1 route, Products has 3 routes (list, search, :id), Orders has 2 routes (list, :id), UserProfile has 2 routes (view, edit). Include a module integration diagram showing AppRoutingModule lazy-loading all 4 feature modules, each importing SharedModule."
+        }
+      ]
+    },
+    {
+      "title": "Dashboard Module",
+      "purpose": "DashboardService with timer(0, 30000) + switchMap polling and shareReplay(1), combineLatest for summary$, deprecated pluck usage. DashboardComponent with 6 StatsCardComponents in CSS grid + RecentOrdersComponent table. StatsCardComponent inputs: title, value, icon, color, isCurrency. RecentOrdersComponent with MatTable, status color mapping, and routerLink navigation.",
+      "parent": "Feature Modules",
+      "page_notes": [
+        {
+          "content": "DashboardService (src/app/features/dashboard/services/dashboard.service.ts): stats$ uses timer(0, 30000).pipe(switchMap(() => apiService.get('/dashboard/stats')), shareReplay(1)) for auto-refresh every 30s. recentOrders$ fetches from /dashboard/recent-orders and uses deprecated pluck('orders'). totalRevenue$ and pendingCount$ derived from stats$ using deprecated pluck. summary$ uses combineLatest([totalRevenue$, stats$.pipe(pluck('totalOrders'))]) to compute revenue, orders, and growth. DashboardComponent (src/app/features/dashboard/components/dashboard.component.ts): Renders 6 StatsCardComponents in a CSS grid (repeat(auto-fill, minmax(200px, 1fr))): Total Products, Total Orders, Revenue (isCurrency=true), Active Users, Pending Orders, Low Stock. Below grid renders RecentOrdersComponent. StatsCardComponent (stats-card.component.ts): 5 @Input properties: title, value, icon, color (default #1976d2), isCurrency (default false). Uses currencyFormat pipe when isCurrency is true. RecentOrdersComponent (recent-orders.component.ts): MatTable with displayedColumns ['id', 'customerName', 'total', 'status', 'date']. Status displayed as mat-chip with color mapping via getStatusColor(). Rows are clickable with routerLink to /orders/{id}. DashboardModule route: '' -> DashboardComponent."
+        }
+      ]
+    },
+    {
+      "title": "Products Module",
+      "purpose": "ProductService with 3 BehaviorSubjects (filters, page, refresh) combined via combineLatest + debounceTime(300) + distinctUntilChanged, CRUD with tap refresh. ProductListComponent with MatTableDataSource + MatPaginator + MatSort, 7 columns, ConfirmDialog for delete. ProductSearchComponent with untyped FormGroup, mat-autocomplete, debounceTime(500). ProductDetailComponent with mat-tab-group (Overview/Description/History), switchMap on route params, delete via ConfirmDialog. Routes: '' -> ProductList, 'search' -> ProductSearch, ':id' -> ProductDetail.",
+      "parent": "Feature Modules",
+      "page_notes": [
+        {
+          "content": "ProductService (src/app/features/products/services/product.service.ts): 3 BehaviorSubjects - filtersSubject<ProductFilters> (search, category, minPrice, maxPrice, sortBy, sortDirection), pageSubject<{page, pageSize}>, refreshSubject<void>. products$ uses combineLatest([filtersSubject.pipe(debounceTime(300), distinctUntilChanged()), pageSubject, refreshSubject]).pipe(switchMap -> getPaginated, pluck('data'), shareReplay(1)). categories$ fetches from /products/categories with pluck('categories'). CRUD methods: createProduct, updateProduct, deleteProduct all use tap(() => this.refresh()). ProductListComponent (product-list.component.ts): MatTableDataSource<Product> with @ViewChild MatPaginator and MatSort. 7 displayedColumns: name, sku, category, price, stock, rating, actions. Uses ConfirmDialogComponent for delete confirmation. Quick search via applyFilter() on dataSource.filter. ProductSearchComponent (product-search.component.ts): Untyped FormGroup with fields: search, category, minPrice, maxPrice, sortBy, sortDirection. mat-autocomplete on search field with filteredSuggestions$. Form valueChanges with debounceTime(500) auto-applies filters. Results shown in CSS grid of mat-cards. ProductDetailComponent (product-detail.component.ts): Uses route.params.pipe(pluck('id'), switchMap(id => getProduct(id))). mat-tab-group with 3 tabs: Overview (SKU, category, price, stock, rating), Description (text + tags in mat-expansion-panel), History (createdAt, updatedAt). Delete via ConfirmDialogComponent. Routes: '' -> ProductListComponent, 'search' -> ProductSearchComponent, ':id' -> ProductDetailComponent."
+        }
+      ]
+    },
+    {
+      "title": "Orders Module",
+      "purpose": "OrderService with BehaviorSubject<void> refresh trigger, orders$ with shareReplay(1), pendingOrders$ derived via filter, updateStatus/cancelOrder with tap refresh. OrderListComponent with MatTable + MatSort + MatPaginator, client-side filter, clickable rows. OrderDetailComponent with route params + switchMap, embeds OrderTrackerComponent. OrderTrackerComponent with mat-stepper, stepIndex getter mapping status to 0-3. Routes: '' -> OrderList, ':id' -> OrderDetail.",
+      "parent": "Feature Modules",
+      "page_notes": [
+        {
+          "content": "OrderService (src/app/features/orders/services/order.service.ts): refreshSubject BehaviorSubject<void>. orders$ uses refreshSubject.pipe(switchMap(() => get('/orders')), pluck('orders'), shareReplay(1)). pendingOrders$ derived from orders$.pipe(map(orders => orders.filter(o => o.status === 'pending'))). updateStatus() PUTs to /orders/{id}/status with tap(() => refreshSubject.next()). cancelOrder() POSTs to /orders/{id}/cancel with tap refresh. Order interface has status union type: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled'. Also has OrderItem and Address interfaces. OrderListComponent (order-list.component.ts): MatTableDataSource<Order> with MatPaginator and MatSort. 6 displayedColumns: id, customerName, items, total, status, date. Client-side filter via applyFilter(). Clickable rows with [routerLink]='[row.id]'. Status chips with color mapping. OrderDetailComponent (order-detail.component.ts): route.params.pipe(pluck('id'), switchMap -> getOrder). Embeds OrderTrackerComponent with [status]='order.status'. Shows order items in MatTable, shipping address, and total. OrderTrackerComponent (order-tracker.component.ts): mat-stepper with 4 steps: Order Placed, Processing, Shipped, Delivered. stepIndex getter maps status string to number: pending=0, processing=1, shipped=2, delivered=3. Shows cancelled notice if status is 'cancelled'. Routes: '' -> OrderListComponent, ':id' -> OrderDetailComponent."
+        }
+      ]
+    },
+    {
+      "title": "User Profile Module",
+      "purpose": "UserService with getProfile, updateProfile, getPreferences (deprecated pluck), updatePreferences. ProfileViewComponent using async pipe with mat-card + mat-expansion-panel for preferences. ProfileEditComponent with nested FormGroup (profile fields + preferences sub-group), Validators, patchValue on init, NotificationService feedback. Routes: '' -> ProfileView, 'edit' -> ProfileEdit.",
+      "parent": "Feature Modules",
+      "page_notes": [
+        {
+          "content": "UserService (src/app/features/user-profile/services/user.service.ts): getProfile() returns Observable<UserProfile> from /users/profile. updateProfile() PUTs to /users/profile. getPreferences() fetches from /users/preferences with deprecated pluck('preferences'). updatePreferences() PUTs to /users/preferences. UserProfile extends User interface adding phone, address, bio, and preferences (UserPreferences: emailNotifications, darkMode, language, timezone). ProfileViewComponent (profile-view.component.ts): Uses profile$ | async with mat-card showing name, email, role. mat-list for phone, address, bio. mat-expansion-panel for preferences (emailNotifications, darkMode, language, timezone). Edit button routes to 'edit'. ProfileEditComponent (profile-edit.component.ts): Untyped FormGroup with nested structure - top-level fields: name (required), email (required, email validator), phone, address, bio (maxLength 500), and preferences sub-group: emailNotifications, darkMode, language (select: en/es/fr/de/hi), timezone (select: UTC/ET/CT/PT/IST/GMT). On init, calls getProfile() and uses patchValue to populate form. onSubmit() calls updateProfile() with NotificationService.success/error feedback. Routes: '' -> ProfileViewComponent, 'edit' -> ProfileEditComponent."
+        }
+      ]
+    },
+    {
+      "title": "Testing",
+      "purpose": "Unit testing patterns with Jasmine/Karma, test infrastructure and configuration. Keep existing content as-is.",
+      "page_notes": [
+        {
+          "content": "Keep existing testing content as-is. This page covers Jasmine/Karma test patterns and infrastructure."
+        }
+      ]
+    },
+    {
+      "title": "Migration Guide & Technical Debt",
+      "purpose": "Migration roadmap from Angular 14 to 18, covering MDC migration, standalone components, typed forms, functional guards, control flow syntax, and RxJS operator updates. Keep existing content as-is.",
+      "page_notes": [
+        {
+          "content": "Keep existing migration roadmap content as-is. Key migration items include: deprecated pluck -> map, class-based guards -> functional guards, untyped forms -> strictly typed forms, pre-MDC Material -> MDC components, NgModules -> standalone components, *ngIf/*ngFor -> @if/@for control flow."
+        }
+      ]
+    },
+    {
+      "title": "Glossary",
+      "purpose": "Glossary of terms used throughout the codebase and wiki. Keep existing content as-is.",
+      "page_notes": [
+        {
+          "content": "Keep existing glossary content as-is."
+        }
+      ]
+    }
+  ]
+}
